@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: my_source
+    catalog: workspace
+    schema: dbt_setup
+    tables:
+      - name: raw_customers
+      - name: raw_orders
