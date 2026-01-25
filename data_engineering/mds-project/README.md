@@ -1,4 +1,3 @@
-````md
 # Modern Data Stack: Customer Lifetime Value Pipeline
 
 ## 1. Project Overview
@@ -90,8 +89,6 @@ LEFT JOIN orders
     ON customers.customer_id = orders.customer_id
 GROUP BY 1, 2
 ````
-
----
 
 ## 6. How to Run Locally
 
