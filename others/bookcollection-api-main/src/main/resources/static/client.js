@@ -121,6 +121,9 @@ async function handleResponse(response) {
   
       console.log("\n--- Retrieving all books after update ---");
       await retrieveAllBooks();
+
+      console.log("\n--- Retrieving all books with their corresponding authors ---");
+      await retrieveAllBooksWithAuthors();
   
       console.log(`\n--- Deleting book: ${bookId} ---`);
       await deleteBookById(bookId);

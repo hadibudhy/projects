@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.hb.bookcollectionapi.domain.Author;
 import com.hb.bookcollectionapi.services.AuthorService;
 
+import jakarta.validation.Valid;
+
 @RestController
 public class AuthorController {
 
@@ -26,7 +28,7 @@ public class AuthorController {
   }
 
   @PostMapping("/authors")
-  public ResponseEntity<Author> createAuthor(@RequestBody Author author) {
+  public ResponseEntity<Author> createAuthor(@Valid @RequestBody Author author) {
     final Author savedAuthor = authorService.save(author);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedAuthor);
   }
@@ -46,7 +48,7 @@ public class AuthorController {
   }
 
   @PutMapping("/authors/{id}")
-  public ResponseEntity<Author> updateAuthor(@PathVariable Long id, @RequestBody Author author) {
+  public ResponseEntity<Author> updateAuthor(@PathVariable Long id, @Valid @RequestBody Author author) {
     author.setId(id);
     final Author savedAuthor = authorService.save(author);
     return ResponseEntity.ok(savedAuthor);

@@ -2,12 +2,14 @@ package com.hb.bookcollectionapi.controllers;
 
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +18,8 @@ import com.hb.bookcollectionapi.domain.Book;
 import com.hb.bookcollectionapi.domain.BookWithAuthor;
 import com.hb.bookcollectionapi.services.AuthorService;
 import com.hb.bookcollectionapi.services.BookService;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class BookController {
@@ -29,9 +33,20 @@ public class BookController {
     this.authorService = authorService;
   }
 
+  @PostMapping(path = "/books")
+  public ResponseEntity<Book> createBook(@Valid @RequestBody final Book book) {
+    Long authorId = book.getAuthorId();
+    if (!authorService.isAuthorExists(authorId)) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    final Book savedBook = bookService.save(book);
+    return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
+  }
+
   @PutMapping(path = "/books/{id}")
-  public ResponseEntity<Book> createUpdateBook(
-      @PathVariable final Long id, @RequestBody final Book book) {
+  public ResponseEntity<Book> updateBook(
+      @PathVariable final Long id, @Valid @RequestBody final Book book) {
     book.setId(id);
 
     Long authorId = book.getAuthorId();
@@ -40,13 +55,12 @@ public class BookController {
     }
 
     final boolean isBookExists = bookService.isBookExists(book);
-    final Book savedBook = bookService.save(book);
-
-    if (isBookExists) {
-      return ResponseEntity.ok(savedBook);
-    } else {
-      return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
+    if (!isBookExists) {
+      return ResponseEntity.notFound().build();
     }
+
+    final Book savedBook = bookService.save(book);
+    return ResponseEntity.ok(savedBook);
   }
 
   @GetMapping(path = "/books/{id}")

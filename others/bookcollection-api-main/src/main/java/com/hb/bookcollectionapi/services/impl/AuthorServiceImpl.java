@@ -35,6 +35,7 @@ public class AuthorServiceImpl implements AuthorService {
 
   private AuthorEntity authorToAuthorEntity(Author author) {
     return AuthorEntity.builder()
+        .id(author.getId())
         .name(author.getName())
         .email(author.getEmail())
         .build();

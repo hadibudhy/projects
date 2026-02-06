@@ -104,6 +104,10 @@ public class BookServiceImpl implements BookService {
       log.debug("Attempted to delete non-existing book", ex);
     }
   }
+
+  @Override
+  public List<Book> findByAuthorId(Long authorId) {
+    final List<BookEntity> foundBooks = bookRepository.findByAuthorId(authorId);
+    return foundBooks.stream().map(book -> bookEntityToBook(book)).collect(Collectors.toList());
+  }
 }
-
-

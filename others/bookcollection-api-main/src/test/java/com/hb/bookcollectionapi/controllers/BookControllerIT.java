@@ -47,7 +47,7 @@ public class BookControllerIT {
         final Book book = TestData.testBook();
         final String bookJson = objectMapper.writeValueAsString(book);
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/books/{id}", book.getId())
+        mockMvc.perform(MockMvcRequestBuilders.post("/books")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bookJson))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
