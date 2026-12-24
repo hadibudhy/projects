@@ -35,6 +35,7 @@ public class BookController {
 
   @PostMapping(path = "/books")
   public ResponseEntity<Book> createBook(@Valid @RequestBody final Book book) {
+    book.setId(null);
     Long authorId = book.getAuthorId();
     if (!authorService.isAuthorExists(authorId)) {
       return ResponseEntity.badRequest().build();

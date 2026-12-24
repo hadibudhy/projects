@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -20,6 +22,13 @@ import com.hb.bookcollectionapi.services.AuthorService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
+@TestPropertySource(properties = {
+    "spring.datasource.password=test-db-password",
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "spring.security.user.name=testuser",
+    "spring.security.user.password=test-api-password"
+})
 @ExtendWith(SpringExtension.class)
 @DirtiesContext(classMode = ClassMode.BEFORE_EACH_TEST_METHOD)
 public class AuthorControllerIT {
@@ -48,6 +57,7 @@ public class AuthorControllerIT {
   @Test
 public void testThatAuthorIsUpdatedReturnsHTTP200() throws Exception {
   final Author author = TestData.testAuthor();
+  author.setId(null);
   final Author savedAuthor = authorService.save(author);
 
   // Create a new Author object with updated values
@@ -81,6 +91,7 @@ public void testThatAuthorIsUpdatedReturnsHTTP200() throws Exception {
   @Test
   public void testThatRetrieveAuthorReturnsHttp200AndAuthorWhenExists() throws Exception {
     final Author author = TestData.testAuthor();
+    author.setId(null);
     final Author savedAuthor = authorService.save(author);
 
     mockMvc
@@ -102,6 +113,7 @@ public void testThatAuthorIsUpdatedReturnsHTTP200() throws Exception {
   @Test
   public void testThatListAuthorsReturnsHttp200AndAuthorsWhenAuthorsExist() throws Exception {
     final Author author = TestData.testAuthor();
+    author.setId(null);
     final Author savedAuthor = authorService.save(author);
 
     mockMvc
@@ -122,6 +134,7 @@ public void testThatAuthorIsUpdatedReturnsHTTP200() throws Exception {
   @Test
   public void testThatHttp204IsReturnedWhenExistingAuthorIsDeleted() throws Exception {
     final Author author = TestData.testAuthor();
+    author.setId(null);
     final Author savedAuthor = authorService.save(author);
 
     mockMvc

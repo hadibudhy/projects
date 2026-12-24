@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -22,6 +24,13 @@ import com.hb.bookcollectionapi.services.BookService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
+@TestPropertySource(properties = {
+    "spring.datasource.password=test-db-password",
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "spring.security.user.name=testuser",
+    "spring.security.user.password=test-api-password"
+})
 @ExtendWith(SpringExtension.class)
 @DirtiesContext(classMode = ClassMode.BEFORE_EACH_TEST_METHOD)
 public class BookControllerIT {
@@ -37,14 +46,25 @@ public class BookControllerIT {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    private Long savedAuthorId;
+
     @BeforeEach
     public void setUp() {
-        authorService.save(TestData.testAuthor());
+        final com.hb.bookcollectionapi.domain.Author author = TestData.testAuthor();
+        author.setId(null);
+        savedAuthorId = authorService.save(author).getId();
+    }
+
+    private Book newBook() {
+        final Book book = TestData.testBook();
+        book.setId(null);
+        book.setAuthorId(savedAuthorId);
+        return book;
     }
 
     @Test
     public void testThatBookIsCreatedReturnsHTTP201() throws Exception {
-        final Book book = TestData.testBook();
+        final Book book = newBook();
         final String bookJson = objectMapper.writeValueAsString(book);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/books")
@@ -59,8 +79,7 @@ public class BookControllerIT {
 
     @Test
     public void testThatBookIsUpdatedReturnsHTTP200() throws Exception {
-        final Book book = TestData.testBook();
-        bookService.save(book);
+        final Book book = bookService.save(newBook());
 
         book.setDescription("Updated description");
 
@@ -84,8 +103,7 @@ public class BookControllerIT {
 
     @Test
     public void testThatRetrieveBookReturnsHttp200AndBookWhenExists() throws Exception {
-        final Book book = TestData.testBook();
-        bookService.save(book);
+        final Book book = bookService.save(newBook());
 
         mockMvc.perform(MockMvcRequestBuilders.get("/books/{id}", book.getId()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -104,8 +122,7 @@ public class BookControllerIT {
 
     @Test
     public void testThatListBooksReturnsHttp200AndBooksWhenBooksExist() throws Exception {
-        final Book book = TestData.testBook();
-        bookService.save(book);
+        final Book book = bookService.save(newBook());
 
         mockMvc.perform(MockMvcRequestBuilders.get("/books"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -123,8 +140,7 @@ public class BookControllerIT {
 
     @Test
     public void testThatHttp204IsReturnedWhenExistingBookIsDeleted() throws Exception {
-        final Book book = TestData.testBook();
-        bookService.save(book);
+        final Book book = bookService.save(newBook());
 
         mockMvc.perform(MockMvcRequestBuilders.delete("/books/{id}", book.getId()))
                 .andExpect(MockMvcResultMatchers.status().isNoContent());

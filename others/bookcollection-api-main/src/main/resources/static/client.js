@@ -1,4 +1,11 @@
-const baseUrl = "http://localhost:8080";
+const baseUrl = process.env.BOOK_API_URL || "http://localhost:8080";
+const apiUser = process.env.BOOK_API_USER;
+const apiPass = process.env.BOOK_API_PASSWORD;
+if (!apiUser || !apiPass) {
+  throw new Error("Set BOOK_API_USER and BOOK_API_PASSWORD environment variables before running client.js.");
+}
+const authHeader = "Basic " + Buffer.from(`${apiUser}:${apiPass}`).toString("base64");
+const defaultHeaders = { Authorization: authHeader, "Content-Type": "application/json" };
 
 // Helper function to handle the response and parse JSON
 async function handleResponse(response) {
@@ -26,7 +33,7 @@ async function handleResponse(response) {
     // Create the author
     const createAuthorResponse = await fetch(`${baseUrl}/authors`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: defaultHeaders,
       body: JSON.stringify(author)
     });
     const createdAuthor = await handleResponse(createAuthorResponse);
@@ -39,7 +46,7 @@ async function handleResponse(response) {
     // Create the book
     const createBookResponse = await fetch(`${baseUrl}/books/${book.id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: defaultHeaders,
       body: JSON.stringify(book)
     });
     const createdBook = await handleResponse(createBookResponse);
@@ -51,7 +58,7 @@ async function handleResponse(response) {
   
   // Retrieve a book by ID
   async function retrieveBookById(bookId) {
-    const response = await fetch(`${baseUrl}/books/${bookId}`);
+    const response = await fetch(`${baseUrl}/books/${bookId}`, { headers: { Authorization: authHeader } });
     const book = await handleResponse(response);
   
     console.log("Retrieved book:", book);
@@ -61,7 +68,7 @@ async function handleResponse(response) {
   async function updateBook(bookId, updatedData) {
     const response = await fetch(`${baseUrl}/books/${bookId}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: defaultHeaders,
       body: JSON.stringify(updatedData)
     });
     const updatedBook = await handleResponse(response);
@@ -72,7 +79,8 @@ async function handleResponse(response) {
   // Delete a book by ID
   async function deleteBookById(bookId) {
     const response = await fetch(`${baseUrl}/books/${bookId}`, {
-      method: "DELETE"
+      method: "DELETE",
+      headers: { Authorization: authHeader }
     });
   
     if (response.status === 204) {
@@ -84,7 +92,7 @@ async function handleResponse(response) {
   
   // Retrieve all books
   async function retrieveAllBooks() {
-    const response = await fetch(`${baseUrl}/books`);
+    const response = await fetch(`${baseUrl}/books`, { headers: { Authorization: authHeader } });
     const books = await handleResponse(response);
   
     console.log("All books:", books);
@@ -92,7 +100,7 @@ async function handleResponse(response) {
   
   // Retrieve all books with their corresponding authors
   async function retrieveAllBooksWithAuthors() {
-    const response = await fetch(`${baseUrl}/books-with-authors`);
+    const response = await fetch(`${baseUrl}/books-with-authors`, { headers: { Authorization: authHeader } });
     const books = await handleResponse(response);
   
     for (const book of books) {

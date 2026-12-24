@@ -29,6 +29,7 @@ public class AuthorController {
 
   @PostMapping("/authors")
   public ResponseEntity<Author> createAuthor(@Valid @RequestBody Author author) {
+    author.setId(null);
     final Author savedAuthor = authorService.save(author);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedAuthor);
   }
