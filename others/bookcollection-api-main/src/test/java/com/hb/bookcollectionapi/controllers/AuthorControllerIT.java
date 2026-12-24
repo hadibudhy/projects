@@ -141,4 +141,19 @@ public void testThatAuthorIsUpdatedReturnsHTTP200() throws Exception {
         .perform(MockMvcRequestBuilders.delete("/authors/" + savedAuthor.getId()))
         .andExpect(MockMvcResultMatchers.status().isNoContent());
   }
+
+  @Test
+  public void testThatUpdateNonExistentAuthorReturns404() throws Exception {
+    Author updatedAuthor = new Author();
+    updatedAuthor.setName("Missing Author");
+    updatedAuthor.setEmail("missing@example.com");
+    final String authorJson = new ObjectMapper().writeValueAsString(updatedAuthor);
+
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.put("/authors/999999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(authorJson))
+        .andExpect(MockMvcResultMatchers.status().isNotFound());
+  }
 }

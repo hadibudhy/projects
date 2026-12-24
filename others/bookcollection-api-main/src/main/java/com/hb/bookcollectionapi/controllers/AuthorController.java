@@ -50,6 +50,9 @@ public class AuthorController {
 
   @PutMapping("/authors/{id}")
   public ResponseEntity<Author> updateAuthor(@PathVariable Long id, @Valid @RequestBody Author author) {
+    if (!authorService.isAuthorExists(id)) {
+      return ResponseEntity.notFound().build();
+    }
     author.setId(id);
     final Author savedAuthor = authorService.save(author);
     return ResponseEntity.ok(savedAuthor);
